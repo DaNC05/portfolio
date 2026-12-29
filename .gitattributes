@@ -1,0 +1,11 @@
+# Normaliza texto para LF no repositório e no checkout
+* text=auto eol=lf
+
+# Exceções: scripts Windows mantêm CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binários — não converter
+*.png binary
+*.jpg binary
+*.ico binary

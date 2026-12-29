@@ -9,7 +9,7 @@
 - `ionic serve` — servidor de desenvolvimento local
 - `npm run build` — build de produção e checagem de compilação
 - `npm run lint` — análise estática de código
-- `npm test -- --include=src/caminho/arquivo.spec.ts` — rodar um teste por vez
+- `npm run test:unit -- --include=src/caminho/arquivo.spec.ts` — rodar um teste por vez
 
 ## Architecture (Clean Arch Enxuta)
 - `src/app/domain/` — entidades, tipos e interfaces de repositório/comandos (ZERO imports de Angular ou Ionic)

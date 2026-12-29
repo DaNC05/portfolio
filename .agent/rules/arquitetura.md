@@ -14,7 +14,7 @@ description: "Regras de arquitetura do projeto"
 - `ionic serve` — servidor de desenvolvimento local
 - `npm run build` — build de produção e checagem de compilação
 - `npm run lint` — análise estática de código
-- `npm test -- --watch=false --include=src/caminho/arquivo.spec.ts` — rodar um teste unitário específico
+- `npm run test:unit -- --watch=false --include=src/caminho/arquivo.spec.ts` — rodar um teste unitário específico
 
 ## Architecture (Clean Architecture Enxuta)
 - `src/app/domain/` — entidades, tipos e interfaces de repositório/comandos. NUNCA importar `@angular/*` ou `@ionic/*` nesta camada.

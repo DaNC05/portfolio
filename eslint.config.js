@@ -42,4 +42,16 @@ module.exports = defineConfig([
     extends: [angular.configs.templateRecommended, angular.configs.templateAccessibility],
     rules: {},
   },
+  {
+    files: ["src/app/domain/**/*.ts"],
+    rules: {
+      "no-restricted-imports": ["error", {
+        patterns: [
+          "@angular/*",
+          "@ionic/*",
+          "rxjs"
+        ]
+      }]
+    }
+  }
 ]);

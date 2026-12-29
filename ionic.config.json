@@ -1,0 +1,7 @@
+{
+  "name": "ide-portfolio",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}

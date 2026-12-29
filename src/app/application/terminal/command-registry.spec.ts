@@ -43,6 +43,20 @@ describe('CommandRegistry', () => {
     expect(createRegistry).toThrow(DuplicateCommandNameError);
   });
 
+  it.each(['', '   ', '\t'])('throws when a command name is empty (%j)', (emptyName) => {
+    const createRegistry = (): CommandRegistry => new CommandRegistry([createStubCommand({ name: emptyName })]);
+
+    expect(createRegistry).toThrow(Error);
+    expect(createRegistry).toThrow('cannot be empty');
+  });
+
+  it('throws when an alias is empty, naming the offending command', () => {
+    const createRegistry = (): CommandRegistry =>
+      new CommandRegistry([createStubCommand({ name: 'about', aliases: ['about me', '  '] })]);
+
+    expect(createRegistry).toThrow(new Error('Command names and aliases cannot be empty (command: "about").'));
+  });
+
   it('lists each command once regardless of its aliases', () => {
     const helpCommand = createStubCommand({ name: 'help', aliases: ['?', 'commands'] });
     const aboutCommand = createStubCommand({ name: 'about', aliases: ['about me'] });

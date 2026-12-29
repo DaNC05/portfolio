@@ -44,6 +44,32 @@ describe('InMemoryCommandHistory', () => {
     expect(history.previous()).toBe('contact');
   });
 
+  it('moves the cursor back to the end when an older entry is typed again', () => {
+    const history = createHistoryWith('help', 'about', 'contact');
+    history.previous();
+    history.previous();
+    history.previous();
+
+    history.record('help');
+
+    expect(history.entries()).toEqual(['help', 'about', 'contact', 'help']);
+    expect(history.next()).toBeUndefined();
+    expect(history.previous()).toBe('help');
+    expect(history.previous()).toBe('contact');
+  });
+
+  it('moves the cursor back to the end when the newest entry is typed again while navigating', () => {
+    const history = createHistoryWith('help', 'about', 'contact');
+    history.previous();
+    history.previous();
+
+    history.record('contact');
+
+    expect(history.entries()).toEqual(['help', 'about', 'contact']);
+    expect(history.next()).toBeUndefined();
+    expect(history.previous()).toBe('contact');
+  });
+
   it('ignores consecutive duplicates but keeps non-consecutive ones', () => {
     const history = createHistoryWith('help', 'help', 'about', 'help');
 

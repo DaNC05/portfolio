@@ -15,7 +15,7 @@ describe('ExecuteTerminalCommandUseCase', () => {
   const setUp = (commands: readonly TerminalCommand[]) => {
     const registry = new CommandRegistry(commands);
     const history = new InMemoryCommandHistory();
-    const useCase = new ExecuteTerminalCommandUseCase(new CommandInputParser(registry), registry, history);
+    const useCase = new ExecuteTerminalCommandUseCase(new CommandInputParser(), registry, history);
     return { useCase, history };
   };
 

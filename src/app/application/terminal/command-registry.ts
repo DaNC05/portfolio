@@ -12,7 +12,10 @@ export class CommandRegistry implements CommandCatalog {
   private readonly commandsByName = new Map<string, TerminalCommand>();
   private readonly registeredCommands: readonly TerminalCommand[];
 
-  /** @throws DuplicateCommandNameError when two names or aliases collide. */
+  /**
+   * @throws DuplicateCommandNameError when two names or aliases collide.
+   * @throws Error when a name or alias is empty.
+   */
   constructor(commands: readonly TerminalCommand[]) {
     commands.forEach((command) => this.register(command));
     this.registeredCommands = [...commands];
@@ -29,6 +32,9 @@ export class CommandRegistry implements CommandCatalog {
   private register(command: TerminalCommand): void {
     const normalizedNames = [command.name, ...command.aliases].map(normalizeCommandText);
     normalizedNames.forEach((normalizedName) => {
+      if (normalizedName === '') {
+        throw new Error(`Command names and aliases cannot be empty (command: "${command.name}").`);
+      }
       if (this.commandsByName.has(normalizedName)) {
         throw new DuplicateCommandNameError(normalizedName);
       }

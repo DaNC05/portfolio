@@ -3,51 +3,60 @@ import { CommandRegistry } from './command-registry';
 import { createStubCommand } from './testing/stub-terminal-command';
 
 describe('CommandInputParser', () => {
-  const createParser = (): CommandInputParser =>
-    new CommandInputParser(
-      new CommandRegistry([
-        createStubCommand({ name: 'help' }),
-        createStubCommand({ name: 'about', aliases: ['about me'] }),
-        createStubCommand({ name: 'open' }),
-      ]),
-    );
+  const commandCatalog = new CommandRegistry([
+    createStubCommand({ name: 'help' }),
+    createStubCommand({ name: 'about', aliases: ['about me'] }),
+    createStubCommand({ name: 'open' }),
+  ]);
+  const parse = (rawInput: string): ReturnType<CommandInputParser['parse']> =>
+    new CommandInputParser().parse(rawInput, commandCatalog);
 
   it('parses a single-word command without arguments', () => {
-    expect(createParser().parse('help')).toEqual({ commandName: 'help', arguments: [] });
+    expect(parse('help')).toEqual({ commandName: 'help', arguments: [] });
   });
 
   it('ignores the casing of the command name', () => {
-    expect(createParser().parse('HeLp')?.commandName).toBe('help');
+    expect(parse('HeLp')?.commandName).toBe('help');
   });
 
   it('normalizes leading, trailing and repeated whitespace including tabs', () => {
-    expect(createParser().parse('  about \t  me  ')).toEqual({ commandName: 'about me', arguments: [] });
+    expect(parse('  about \t  me  ')).toEqual({ commandName: 'about me', arguments: [] });
   });
 
   it('separates a multi-word alias from its arguments', () => {
-    expect(createParser().parse('About Me --verbose')).toEqual({
+    expect(parse('About Me --verbose')).toEqual({
       commandName: 'about me',
       arguments: ['--verbose'],
     });
   });
 
   it('prefers the longest known command name', () => {
-    expect(createParser().parse('about me')?.commandName).toBe('about me');
+    expect(parse('about me')?.commandName).toBe('about me');
   });
 
   it('falls back to the shorter command when the longer prefix is unknown', () => {
-    expect(createParser().parse('about you')).toEqual({ commandName: 'about', arguments: ['you'] });
+    expect(parse('about you')).toEqual({ commandName: 'about', arguments: ['you'] });
   });
 
   it('preserves the original casing of arguments', () => {
-    expect(createParser().parse('OPEN GitHub')).toEqual({ commandName: 'open', arguments: ['GitHub'] });
+    expect(parse('OPEN GitHub')).toEqual({ commandName: 'open', arguments: ['GitHub'] });
   });
 
   it('uses the first token as command name when nothing is known', () => {
-    expect(createParser().parse('Foo bar')).toEqual({ commandName: 'foo', arguments: ['bar'] });
+    expect(parse('Foo bar')).toEqual({ commandName: 'foo', arguments: ['bar'] });
   });
 
   it.each(['', '   ', '\t \n'])('returns undefined for empty input %j', (emptyInput) => {
-    expect(createParser().parse(emptyInput)).toBeUndefined();
+    expect(parse(emptyInput)).toBeUndefined();
+  });
+
+  it('is stateless: the same instance resolves aliases against whichever catalog it receives', () => {
+    const parser = new CommandInputParser();
+    const catalogWithCompoundAlias = new CommandRegistry([createStubCommand({ name: 'about', aliases: ['about me'] })]);
+    const catalogWithoutCompoundAlias = new CommandRegistry([createStubCommand({ name: 'about' })]);
+
+    expect(parser.parse('about me', catalogWithCompoundAlias)).toEqual({ commandName: 'about me', arguments: [] });
+    expect(parser.parse('about me', catalogWithoutCompoundAlias)).toEqual({ commandName: 'about', arguments: ['me'] });
+    expect(parser.parse('about me', catalogWithCompoundAlias)).toEqual({ commandName: 'about me', arguments: [] });
   });
 });

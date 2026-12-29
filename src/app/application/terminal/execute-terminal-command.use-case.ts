@@ -19,7 +19,7 @@ export class ExecuteTerminalCommandUseCase {
   ) {}
 
   async execute(rawInput: string): Promise<CommandResult> {
-    const parsedInput = this.inputParser.parse(rawInput);
+    const parsedInput = this.inputParser.parse(rawInput, this.commandCatalog);
     if (!parsedInput) {
       return EMPTY_COMMAND_RESULT;
     }
